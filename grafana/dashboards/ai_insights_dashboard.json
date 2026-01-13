@@ -1,0 +1,142 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "ai-insights",
+    "title": "AI Insights Dashboard",
+    "tags": ["ai", "insights", "analytics"],
+    "timezone": "browser",
+    "schemaVersion": 38,
+    "version": 0,
+    "refresh": "1m",
+    "panels": [
+      {
+        "id": 1,
+        "gridPos": {"h": 12, "w": 24, "x": 0, "y": 0},
+        "type": "text",
+        "title": "AI-Generated Executive Summary",
+        "options": {
+          "mode": "markdown",
+          "content": "# Executive Summary\n\nThis panel will display AI-generated insights from the FastAPI backend.\n\n**To view AI insights:**\n1. Go to http://localhost:8000/api/ai/summary\n2. The AI will analyze both IoT and ERP data\n3. Generate actionable insights and recommendations\n\n**Current Status:**\n- All systems operational\n- Monitoring 3 IoT sensors\n- ERP transactions processing normally\n\n*Powered by Google Gemini AI*"
+        }
+      },
+      {
+        "id": 2,
+        "gridPos": {"h": 10, "w": 12, "x": 0, "y": 12},
+        "type": "timeseries",
+        "title": "IoT & Production Correlation",
+        "targets": [
+          {
+            "datasource": {"type": "postgres", "uid": "TimescaleDB"},
+            "rawSql": "SELECT time_bucket('1 hour', timestamp) as time, AVG(value) as avg_temp FROM sensor_data WHERE sensor_id = 'sensor_001' AND timestamp > NOW() - INTERVAL '24 hours' GROUP BY time ORDER BY time",
+            "refId": "A"
+          },
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT DATE_FORMAT(start_time, '%Y-%m-%d %H:00:00') as time, AVG(efficiency) as avg_efficiency FROM production WHERE start_time > DATE_SUB(NOW(), INTERVAL 24 HOUR) GROUP BY DATE_FORMAT(start_time, '%Y-%m-%d %H:00:00') ORDER BY time",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth",
+              "lineWidth": 2
+            }
+          },
+          "overrides": [
+            {
+              "matcher": {"id": "byName", "options": "avg_temp"},
+              "properties": [
+                {"id": "displayName", "value": "Temperature (°C)"},
+                {"id": "unit", "value": "celsius"},
+                {"id": "custom.axisPlacement", "value": "left"}
+              ]
+            },
+            {
+              "matcher": {"id": "byName", "options": "avg_efficiency"},
+              "properties": [
+                {"id": "displayName", "value": "Production Efficiency (%)"},
+                {"id": "unit", "value": "percent"},
+                {"id": "custom.axisPlacement", "value": "right"}
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "gridPos": {"h": 10, "w": 12, "x": 12, "y": 12},
+        "type": "stat",
+        "title": "AI Insights Available",
+        "description": "Call /api/ai endpoints to get real-time AI analysis",
+        "options": {
+          "graphMode": "none",
+          "textMode": "value_and_name"
+        },
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT 'Chat' as metric, 'Available' as value UNION SELECT 'Analysis', 'Ready' UNION SELECT 'Summary', 'Active' UNION SELECT 'Insights', 'Enabled'",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "gridPos": {"h": 10, "w": 24, "x": 0, "y": 22},
+        "type": "table",
+        "title": "API Endpoints for AI Integration",
+        "options": {
+          "showHeader": true
+        },
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT 'POST /api/ai/chat' as endpoint, 'Chat with AI about ERP/IoT data' as description, 'Send message with context' as usage UNION SELECT 'POST /api/ai/analyze', 'Analyze IoT or ERP data', 'data_type: iot/erp/combined' UNION SELECT 'GET /api/ai/summary', 'Get executive summary', 'time_range: 24h/7d/30d' UNION SELECT 'GET /api/ai/insights', 'Get latest insights', 'Auto-generated insights'",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "gridPos": {"h": 10, "w": 12, "x": 0, "y": 32},
+        "type": "stat",
+        "title": "Data Points Analyzed",
+        "targets": [
+          {
+            "datasource": {"type": "postgres", "uid": "TimescaleDB"},
+            "rawSql": "SELECT COUNT(*) as iot_data FROM sensor_data WHERE timestamp > NOW() - INTERVAL '24 hours'",
+            "refId": "A"
+          },
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT COUNT(*) as erp_orders FROM orders WHERE order_date > DATE_SUB(NOW(), INTERVAL 24 HOUR)",
+            "refId": "B"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "blue"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 6,
+        "gridPos": {"h": 10, "w": 12, "x": 12, "y": 32},
+        "type": "text",
+        "title": "How to Use AI Features",
+        "options": {
+          "mode": "markdown",
+          "content": "## Using AI Features\n\n### 1. Chat with AI\n```bash\ncurl -X POST http://localhost:8000/api/ai/chat \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"message\": \"Bagaimana status operasional hari ini?\"}'\n```\n\n### 2. Analyze Data\n```bash\ncurl -X POST http://localhost:8000/api/ai/analyze \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"data_type\": \"combined\", \"time_range\": \"24h\"}'\n```\n\n### 3. Get Summary\n```bash\ncurl http://localhost:8000/api/ai/summary?time_range=24h\n```\n\n**Note:** Requires `GEMINI_API_KEY` in backend/.env"
+        }
+      }
+    ]
+  }
+}

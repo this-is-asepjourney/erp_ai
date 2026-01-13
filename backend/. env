@@ -1,0 +1,34 @@
+# Application
+APP_NAME=ERP AI Backend
+DEBUG=True
+
+# MQTT/Mosquitto
+MQTT_BROKER=localhost
+MQTT_PORT=1883
+MQTT_USERNAME=
+MQTT_PASSWORD=
+
+# TimescaleDB (IoT Data)
+TIMESCALE_HOST=localhost
+TIMESCALE_PORT=5433
+TIMESCALE_DB=iot_data
+TIMESCALE_USER=postgres
+TIMESCALE_PASSWORD=password
+
+# MySQL (ERP Data)
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_DB=erp_data
+MYSQL_USER=root
+MYSQL_PASSWORD=
+
+# Gemini AI
+GEMINI_API_KEY=AIzaSyAnzcugegKaY3d5QhOcwsKCco7FlAsTYY8
+GEMINI_MODEL=gemini-2.0-flash-exp
+
+# Node-RED
+NODERED_URL=http://localhost:1880
+
+# Grafana
+GRAFANA_URL=http://localhost:3000
+GRAFANA_API_KEY=your_grafana_api_key_here

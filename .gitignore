@@ -1,11 +1,51 @@
-node_modules/
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
 .env
-*.log
-data/*.db
-data/*.db-journal
-.DS_Store
-client/node_modules/
-client/build/
-dist/
-coverage/
+.venv
 
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Docker
+docker/*.env
+
+# Node-RED
+node-red/node_modules/
+node-red/flows_cred.json
+
+# Grafana
+grafana/data/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temporary files
+*.tmp
+temp/
+tmp/

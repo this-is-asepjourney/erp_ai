@@ -1,0 +1,238 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "iot-monitoring",
+    "title": "IoT Monitoring Dashboard",
+    "tags": ["iot", "sensors", "monitoring"],
+    "timezone": "browser",
+    "schemaVersion": 38,
+    "version": 0,
+    "refresh": "5s",
+    "panels": [
+      {
+        "id": 1,
+        "gridPos": {"h": 8, "w": 6, "x": 0, "y": 0},
+        "type": "stat",
+        "title": "Current Temperature",
+        "targets": [
+          {
+            "datasource": {"type": "postgres", "uid": "TimescaleDB"},
+            "rawSql": "SELECT value FROM sensor_data WHERE sensor_id = 'sensor_001' ORDER BY timestamp DESC LIMIT 1",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "celsius",
+            "decimals": 1,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "green"},
+                {"value": 30, "color": "yellow"},
+                {"value": 35, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "gridPos": {"h": 8, "w": 6, "x": 6, "y": 0},
+        "type": "stat",
+        "title": "Current Humidity",
+        "targets": [
+          {
+            "datasource": {"type": "postgres", "uid": "TimescaleDB"},
+            "rawSql": "SELECT value FROM sensor_data WHERE sensor_id = 'sensor_002' ORDER BY timestamp DESC LIMIT 1",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 1,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "blue"},
+                {"value": 70, "color": "yellow"},
+                {"value": 80, "color": "red"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 3,
+        "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0},
+        "type": "stat",
+        "title": "Current Pressure",
+        "targets": [
+          {
+            "datasource": {"type": "postgres", "uid": "TimescaleDB"},
+            "rawSql": "SELECT value FROM sensor_data WHERE sensor_id = 'sensor_003' ORDER BY timestamp DESC LIMIT 1",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "pressurebar",
+            "decimals": 2,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 4,
+        "gridPos": {"h": 8, "w": 6, "x": 18, "y": 0},
+        "type": "stat",
+        "title": "Active Sensors",
+        "targets": [
+          {
+            "datasource": {"type": "postgres", "uid": "TimescaleDB"},
+            "rawSql": "SELECT COUNT(DISTINCT sensor_id) as count FROM sensors WHERE status = 'active'",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 5,
+        "gridPos": {"h": 10, "w": 12, "x": 0, "y": 8},
+        "type": "timeseries",
+        "title": "Temperature Trend (24h)",
+        "targets": [
+          {
+            "datasource": {"type": "postgres", "uid": "TimescaleDB"},
+            "rawSql": "SELECT timestamp as time, value FROM sensor_data WHERE sensor_id = 'sensor_001' AND timestamp > NOW() - INTERVAL '24 hours' ORDER BY timestamp",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "showPoints": "never"
+            },
+            "unit": "celsius",
+            "color": {"mode": "palette-classic"}
+          }
+        },
+        "options": {
+          "legend": {"displayMode": "list", "placement": "bottom"}
+        }
+      },
+      {
+        "id": 6,
+        "gridPos": {"h": 10, "w": 12, "x": 12, "y": 8},
+        "type": "timeseries",
+        "title": "Humidity Trend (24h)",
+        "targets": [
+          {
+            "datasource": {"type": "postgres", "uid": "TimescaleDB"},
+            "rawSql": "SELECT timestamp as time, value FROM sensor_data WHERE sensor_id = 'sensor_002' AND timestamp > NOW() - INTERVAL '24 hours' ORDER BY timestamp",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "showPoints": "never"
+            },
+            "unit": "percent",
+            "color": {"mode": "palette-classic"}
+          }
+        },
+        "options": {
+          "legend": {"displayMode": "list", "placement": "bottom"}
+        }
+      },
+      {
+        "id": 7,
+        "gridPos": {"h": 10, "w": 24, "x": 0, "y": 18},
+        "type": "table",
+        "title": "Recent Sensor Readings",
+        "targets": [
+          {
+            "datasource": {"type": "postgres", "uid": "TimescaleDB"},
+            "rawSql": "SELECT s.sensor_id, s.sensor_type, sd.value, sd.unit, sd.location, sd.timestamp FROM sensor_data sd JOIN sensors s ON sd.sensor_id = s.sensor_id WHERE sd.timestamp > NOW() - INTERVAL '1 hour' ORDER BY sd.timestamp DESC LIMIT 50",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "showHeader": true,
+          "sortBy": [{"displayName": "timestamp", "desc": true}]
+        }
+      },
+      {
+        "id": 8,
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 28},
+        "type": "bargauge",
+        "title": "Hourly Average Values",
+        "targets": [
+          {
+            "datasource": {"type": "postgres", "uid": "TimescaleDB"},
+            "rawSql": "SELECT s.sensor_type, AVG(sd.value) as avg_value FROM sensor_data sd JOIN sensors s ON sd.sensor_id = s.sensor_id WHERE sd.timestamp > NOW() - INTERVAL '1 hour' GROUP BY s.sensor_type",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "green"},
+                {"value": 50, "color": "yellow"},
+                {"value": 80, "color": "red"}
+              ]
+            }
+          }
+        },
+        "options": {
+          "orientation": "horizontal",
+          "displayMode": "gradient"
+        }
+      },
+      {
+        "id": 9,
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 28},
+        "type": "piechart",
+        "title": "Sensor Status Distribution",
+        "targets": [
+          {
+            "datasource": {"type": "postgres", "uid": "TimescaleDB"},
+            "rawSql": "SELECT status, COUNT(*) as count FROM sensors GROUP BY status",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "legend": {"displayMode": "table", "placement": "right"},
+          "pieType": "donut"
+        }
+      }
+    ]
+  }
+}

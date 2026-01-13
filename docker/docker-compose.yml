@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  # MQTT Broker (Mosquitto)
+  mosquitto:
+    image: eclipse-mosquitto:2.0.18
+    container_name: erp_mosquitto
+    ports:
+      - "1883:1883"      # MQTT
+      - "9001:9001"      # WebSocket
+    volumes:
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+      - ../mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    networks:
+      - erp_network
+
+  # Node-RED
+  nodered:
+    image: nodered/node-red:latest
+    container_name: erp_nodered
+    ports:
+      - "1880:1880"
+    environment:
+      - TZ=Asia/Jakarta
+    volumes:
+      - nodered_data:/data
+      - ../node-red/flows.json:/data/flows.json
+    networks:
+      - erp_network
+    depends_on:
+      - mosquitto
+      - timescaledb
+
+  # TimescaleDB (IoT Time-series Data)
+  timescaledb:
+    image: timescale/timescaledb:2.18.0-pg17
+    container_name: erp_timescaledb
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_DB=iot_data
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - timescale_data:/var/lib/postgresql/data
+      - ../database/timescale/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - erp_network
+
+  # MySQL (ERP Transactional Data)
+  mysql:
+    image: mysql:8.4
+    container_name: erp_mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=erp_data
+      - MYSQL_USER=erp_user
+      - MYSQL_PASSWORD=password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../database/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - erp_network
+
+  # Grafana (Dashboard)
+  grafana:
+    image: grafana/grafana:11.5.0
+    container_name: erp_grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_INSTALL_PLUGINS=
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ../grafana/provisioning:/etc/grafana/provisioning
+      - ../grafana/dashboards:/var/lib/grafana/dashboards
+    networks:
+      - erp_network
+    depends_on:
+      - timescaledb
+      - mysql
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
+  nodered_data:
+  timescale_data:
+  mysql_data:
+  grafana_data:
+
+networks:
+  erp_network:
+    driver: bridge

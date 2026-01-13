@@ -1,0 +1,258 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "erp-kpi",
+    "title": "ERP KPI Dashboard",
+    "tags": ["erp", "kpi", "business"],
+    "timezone": "browser",
+    "schemaVersion": 38,
+    "version": 0,
+    "refresh": "30s",
+    "panels": [
+      {
+        "id": 1,
+        "gridPos": {"h": 8, "w": 6, "x": 0, "y": 0},
+        "type": "stat",
+        "title": "Total Orders",
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT COUNT(*) as total FROM orders",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "blue"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "gridPos": {"h": 8, "w": 6, "x": 6, "y": 0},
+        "type": "stat",
+        "title": "Total Revenue",
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT SUM(total_amount) as revenue FROM orders WHERE status = 'completed'",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "currencyIDR",
+            "decimals": 0,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 3,
+        "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0},
+        "type": "stat",
+        "title": "Inventory Value",
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT SUM(i.quantity * p.unit_price) as value FROM inventory i JOIN products p ON i.product_id = p.product_id",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "currencyIDR",
+            "decimals": 0,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "purple"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 4,
+        "gridPos": {"h": 8, "w": 6, "x": 18, "y": 0},
+        "type": "gauge",
+        "title": "Production Efficiency",
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT AVG(efficiency) as avg_efficiency FROM production WHERE efficiency IS NOT NULL AND status = 'completed'",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": 0, "color": "red"},
+                {"value": 70, "color": "yellow"},
+                {"value": 85, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 5,
+        "gridPos": {"h": 10, "w": 12, "x": 0, "y": 8},
+        "type": "piechart",
+        "title": "Orders by Status",
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT status, COUNT(*) as count FROM orders GROUP BY status",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "legend": {"displayMode": "table", "placement": "right"},
+          "pieType": "pie"
+        }
+      },
+      {
+        "id": 6,
+        "gridPos": {"h": 10, "w": 12, "x": 12, "y": 8},
+        "type": "barchart",
+        "title": "Top 10 Products by Sales",
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT p.product_name, SUM(oi.quantity) as total_sold FROM order_items oi JOIN products p ON oi.product_id = p.product_id GROUP BY p.product_name ORDER BY total_sold DESC LIMIT 10",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "orientation": "horizontal",
+          "xField": "product_name"
+        }
+      },
+      {
+        "id": 7,
+        "gridPos": {"h": 10, "w": 24, "x": 0, "y": 18},
+        "type": "timeseries",
+        "title": "Daily Revenue Trend (30 days)",
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT DATE(order_date) as time, SUM(total_amount) as revenue FROM orders WHERE status = 'completed' AND order_date > DATE_SUB(NOW(), INTERVAL 30 DAY) GROUP BY DATE(order_date) ORDER BY time",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "bars",
+              "lineWidth": 1,
+              "fillOpacity": 80
+            },
+            "unit": "currencyIDR",
+            "color": {"mode": "palette-classic"}
+          }
+        }
+      },
+      {
+        "id": 8,
+        "gridPos": {"h": 10, "w": 12, "x": 0, "y": 28},
+        "type": "table",
+        "title": "Recent Orders",
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT o.order_id, c.customer_name, o.order_date, o.status, o.total_amount FROM orders o JOIN customers c ON o.customer_id = c.customer_id ORDER BY o.order_date DESC LIMIT 20",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "showHeader": true,
+          "sortBy": [{"displayName": "order_date", "desc": true}]
+        }
+      },
+      {
+        "id": 9,
+        "gridPos": {"h": 10, "w": 12, "x": 12, "y": 28},
+        "type": "table",
+        "title": "Low Stock Alert",
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT p.product_name, i.location, i.quantity, i.last_updated FROM inventory i JOIN products p ON i.product_id = p.product_id WHERE i.quantity < 50 ORDER BY i.quantity ASC",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "showHeader": true
+        }
+      },
+      {
+        "id": 10,
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 38},
+        "type": "timeseries",
+        "title": "Orders Count by Day",
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT DATE(order_date) as time, COUNT(*) as count FROM orders WHERE order_date > DATE_SUB(NOW(), INTERVAL 30 DAY) GROUP BY DATE(order_date) ORDER BY time",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "lineInterpolation": "smooth",
+              "lineWidth": 2,
+              "fillOpacity": 20
+            },
+            "unit": "short"
+          }
+        }
+      },
+      {
+        "id": 11,
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 38},
+        "type": "bargauge",
+        "title": "Inventory by Location",
+        "targets": [
+          {
+            "datasource": {"type": "mysql", "uid": "MySQL-ERP"},
+            "rawSql": "SELECT location, SUM(quantity) as total FROM inventory GROUP BY location",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "blue"}
+              ]
+            }
+          }
+        },
+        "options": {
+          "orientation": "horizontal",
+          "displayMode": "gradient"
+        }
+      }
+    ]
+  }
+}
